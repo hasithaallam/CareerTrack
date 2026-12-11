@@ -1,4 +1,3 @@
-
 # CareerTrack – Job Application Tracker
 
 **A MERN Stack Application for Managing Job Applications and Interview Schedules**
@@ -84,6 +83,7 @@ CareerTrack/
 │   ├── services/
 │   ├── utils/
 │   ├── validators/
+│   ├── __tests__/
 │   ├── server.js
 │   ├── package.json
 │   └── .env.example
@@ -91,8 +91,10 @@ CareerTrack/
 ├── frontend/
 │   ├── src/
 │   │   ├── components/
+│   │   ├── context/
 │   │   ├── pages/
 │   │   ├── services/
+│   │   ├── test/
 │   │   ├── App.jsx
 │   │   └── main.jsx
 │   ├── index.html
@@ -293,29 +295,48 @@ All suggested changes were reviewed and manually tested before being included in
 
 ---
 
-## Code0 Usage
+## AI Development Experience – Code0
 
-The Code0 VS Code extension was used as a development assistance tool.
+The Code0 VS Code extension was used as an AI-assisted development tool during the development of CareerTrack.
 
-The following section documents actual Code0-assisted development activities.
+### Activity 1: Backend Project Setup
 
-For each activity, include:
+**Task:** Set up the initial backend project structure.
 
-- **Task:** What was requested from Code0.
-- **Assistance:** How Code0 helped.
-- **Verification:** How the implementation was independently checked.
-- **Outcome:** The final result.
+**Assistance:** Code0 assisted with backend folder structure, dependencies, environment configuration, MongoDB connection, Express server setup, and middleware.
 
-### Activity 1
-Add the actual first Code0-assisted task and its outcome here.
+**Verification:** Reviewed the generated project structure, configuration, server setup, and database connection code.
 
-### Activity 2
-Add the actual second Code0-assisted task and its outcome here.
+**Outcome:** Established the initial backend foundation for the application.
 
-### Activity 3
-Add the actual third Code0-assisted task and its outcome here.
+### Activity 2: Frontend Development Configuration
 
-Additional activities can be documented if genuinely performed, up to five activities.
+**Task:** Configure the frontend development environment.
+
+**Assistance:** Code0 assisted with Vite configuration, development scripts, test setup, and global CSS.
+
+**Verification:** Reviewed the configuration and scripts and independently checked the frontend development setup.
+
+**Outcome:** Established the frontend development environment for CareerTrack.
+
+### Activity 3: Authentication Backend
+
+**Task:** Implement backend authentication functionality.
+
+**Assistance:** Code0 assisted with the User model, password hashing, JWT utilities, validation, authentication controllers, and routes.
+
+**Verification:** Reviewed the authentication implementation and tested registration validation and incorrect-password handling.
+
+**Outcome:** Implemented the backend authentication foundation.
+
+### Independent Development and Verification
+
+- Completed the remaining project implementation manually.
+- Integrated frontend and backend functionality.
+- Debugged and resolved development issues.
+- Tested major application workflows and independently verified functionality.
+
+**Final Outcome:** Successfully completed all 16 planned development tasks and built a functional MERN stack application, CareerTrack, using AI-assisted development and independent implementation.
 
 ---
 
@@ -343,9 +364,9 @@ Additional activities can be documented if genuinely performed, up to five activ
 
 **Allam Hasitha**
 
-GitHub Profile: https://github.com/hasithaallam
+**GitHub Profile:** https://github.com/hasithaallam
 
-Project Repository: https://github.com/hasithaallam/CareerTrack
+**Project Repository:** https://github.com/hasithaallam/CareerTrack
 
 ---
 
