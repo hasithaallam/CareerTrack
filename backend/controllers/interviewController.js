@@ -7,12 +7,60 @@ import asyncHandler from '../utils/asyncHandler.js';
 import AppError from '../utils/AppError.js';
 import { createInterviewReminders } from '../services/reminderService.js';
 
+// Convert new interview mode to existing calendar type
+const getInterviewType = (mode) => {
+  if (mode === 'in-person') return 'Offline';
+  return 'Online';
+};
+
+// Convert scheduledAt to existing calendar date/time fields
+const getLegacyDateTime = (scheduledAt) => {
+  const date = new Date(scheduledAt);
+
+  const time = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Kolkata',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true,
+  }).format(date);
+
+  return {
+    interviewDate: date,
+    interviewTime: time,
+  };
+};
+
+// Validate and find application ownership
+const validateApplication = async (applicationId, userId) => {
+  if (!applicationId) return null;
+
+  if (!mongoose.isValidObjectId(applicationId)) {
+    throw new AppError('Invalid application ID', 400);
+  }
+
+  const application = await Application.findOne({
+    _id: applicationId,
+    user: userId,
+  });
+
+  if (!application) {
+    throw new AppError('Application not found', 404);
+  }
+
+  return application;
+};
+
 // Create Interview
 export const createInterview = asyncHandler(async (req, res) => {
   const {
     application,
+    applicationId,
     company,
     role,
+    scheduledAt,
+    duration,
+    mode,
+    locationOrLink,
     interviewDate,
     interviewTime,
     interviewType,
@@ -23,35 +71,57 @@ export const createInterview = asyncHandler(async (req, res) => {
     notes,
   } = req.body;
 
-  let applicationId = null;
+  const selectedApplicationId = applicationId || application || null;
 
-  if (application) {
-    if (!mongoose.isValidObjectId(application)) {
-      throw new AppError('Invalid application ID', 400);
-    }
+  const existingApplication = await validateApplication(
+    selectedApplicationId,
+    req.user.userId
+  );
 
-    const existingApplication = await Application.findOne({
-      _id: application,
-      user: req.user.userId,
-    });
+  let legacyFields = {
+    interviewDate,
+    interviewTime,
+    interviewType,
+  };
 
-    if (!existingApplication) {
-      throw new AppError('Application not found', 404);
-    }
-
-    applicationId = existingApplication._id;
+  if (scheduledAt) {
+    legacyFields = {
+      ...getLegacyDateTime(scheduledAt),
+      interviewType: getInterviewType(mode),
+    };
   }
 
   const interview = await Interview.create({
     user: req.user.userId,
-    application: applicationId,
-    company,
-    role,
-    interviewDate,
-    interviewTime,
-    interviewType,
-    meetingLink,
-    location,
+    userId: req.user.userId,
+
+    application: existingApplication?._id || null,
+    applicationId: existingApplication?._id || null,
+
+    company: company || existingApplication?.company,
+    role: role || existingApplication?.role,
+
+    scheduledAt: scheduledAt || null,
+    duration: duration || 60,
+    mode: mode || (
+      interviewType === 'Offline' ? 'in-person' : 'online'
+    ),
+
+    locationOrLink:
+      locationOrLink ||
+      meetingLink ||
+      location ||
+      '',
+
+    ...legacyFields,
+
+    meetingLink: meetingLink || (
+      mode === 'online' ? locationOrLink : ''
+    ),
+    location: location || (
+      mode === 'in-person' ? locationOrLink : ''
+    ),
+
     round,
     status,
     notes,
@@ -72,7 +142,10 @@ export const createInterview = asyncHandler(async (req, res) => {
 export const getInterviews = asyncHandler(async (req, res) => {
   const interviews = await Interview.find({
     user: req.user.userId,
-  }).sort({ interviewDate: 1 });
+  }).sort({
+    scheduledAt: 1,
+    interviewDate: 1,
+  });
 
   res.status(200).json({
     success: true,
@@ -89,10 +162,7 @@ export const getInterviewById = asyncHandler(async (req, res) => {
   });
 
   if (!interview) {
-    return res.status(404).json({
-      success: false,
-      message: 'Interview not found',
-    });
+    throw new AppError('Interview not found', 404);
   }
 
   res.status(200).json({
@@ -103,23 +173,67 @@ export const getInterviewById = asyncHandler(async (req, res) => {
 
 // Update Interview
 export const updateInterview = asyncHandler(async (req, res) => {
-  const updateData = { ...req.body };
+  const allowedFields = [
+    'company',
+    'role',
+    'application',
+    'applicationId',
+    'scheduledAt',
+    'duration',
+    'mode',
+    'locationOrLink',
+    'interviewDate',
+    'interviewTime',
+    'interviewType',
+    'meetingLink',
+    'location',
+    'round',
+    'status',
+    'notes',
+  ];
 
-  if (updateData.application) {
-    if (!mongoose.isValidObjectId(updateData.application)) {
-      throw new AppError('Invalid application ID', 400);
+  const updateData = {};
+
+  allowedFields.forEach((field) => {
+    if (Object.prototype.hasOwnProperty.call(req.body, field)) {
+      updateData[field] = req.body[field];
     }
+  });
 
-    const existingApplication = await Application.findOne({
-      _id: updateData.application,
-      user: req.user.userId,
-    });
+  const selectedApplicationId =
+    updateData.applicationId ?? updateData.application;
 
-    if (!existingApplication) {
-      throw new AppError('Application not found', 404);
+  if (selectedApplicationId !== undefined) {
+    const application = await validateApplication(
+      selectedApplicationId,
+      req.user.userId
+    );
+
+    updateData.application = application?._id || null;
+    updateData.applicationId = application?._id || null;
+  }
+
+  if (updateData.scheduledAt) {
+    const legacyFields = getLegacyDateTime(updateData.scheduledAt);
+
+    updateData.interviewDate = legacyFields.interviewDate;
+    updateData.interviewTime = legacyFields.interviewTime;
+
+    if (updateData.mode) {
+      updateData.interviewType = getInterviewType(updateData.mode);
     }
+  }
 
-    updateData.application = existingApplication._id;
+  if (updateData.mode) {
+    updateData.interviewType = getInterviewType(updateData.mode);
+  }
+
+  if (updateData.locationOrLink !== undefined) {
+    if (updateData.mode === 'in-person') {
+      updateData.location = updateData.locationOrLink;
+    } else {
+      updateData.meetingLink = updateData.locationOrLink;
+    }
   }
 
   const interview = await Interview.findOneAndUpdate(
@@ -135,10 +249,7 @@ export const updateInterview = asyncHandler(async (req, res) => {
   );
 
   if (!interview) {
-    return res.status(404).json({
-      success: false,
-      message: 'Interview not found',
-    });
+    throw new AppError('Interview not found', 404);
   }
 
   if (interview.status === 'Scheduled') {
@@ -164,10 +275,7 @@ export const deleteInterview = asyncHandler(async (req, res) => {
   });
 
   if (!interview) {
-    return res.status(404).json({
-      success: false,
-      message: 'Interview not found',
-    });
+    throw new AppError('Interview not found', 404);
   }
 
   await Notification.deleteMany({
