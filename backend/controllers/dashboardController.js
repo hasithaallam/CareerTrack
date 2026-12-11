@@ -1,11 +1,11 @@
 
 import mongoose from 'mongoose';
 import Application from '../models/Application.js';
+import Interview from '../models/Interview.js';
 import asyncHandler from '../utils/asyncHandler.js';
 
 export const getDashboardStats = asyncHandler(async (req, res) => {
   const userId = req.user.userId || req.user.id || req.user._id;
-
   const userObjectId = new mongoose.Types.ObjectId(userId);
 
   // Last 6 months date range
@@ -14,8 +14,16 @@ export const getDashboardStats = asyncHandler(async (req, res) => {
   sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 5);
   sixMonthsAgo.setHours(0, 0, 0, 0);
 
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
   // Fetch dashboard data in parallel
-  const [stats, monthlyStats, recentApplications] = await Promise.all([
+  const [
+    stats,
+    monthlyStats,
+    recentApplications,
+    upcomingInterviews,
+  ] = await Promise.all([
     // Application status statistics
     Application.aggregate([
       {
@@ -59,6 +67,30 @@ export const getDashboardStats = asyncHandler(async (req, res) => {
       .sort({ createdAt: -1 })
       .limit(5)
       .lean(),
+
+    // Upcoming 5 scheduled interviews
+    Interview.find({
+      $and: [
+        {
+          $or: [
+            { user: userObjectId },
+            { userId: userObjectId },
+          ],
+        },
+        { status: 'Scheduled' },
+        {
+          $or: [
+            { scheduledAt: { $gte: new Date() } },
+            { interviewDate: { $gte: today } },
+          ],
+        },
+      ],
+    })
+      .populate('application', 'company role')
+      .populate('applicationId', 'company role')
+      .sort({ scheduledAt: 1, interviewDate: 1 })
+      .limit(5)
+      .lean(),
   ]);
 
   // Initialize status counts
@@ -100,7 +132,6 @@ export const getDashboardStats = asyncHandler(async (req, res) => {
       withdrawn: statusCounts.Withdrawn,
 
       statusCounts,
-
       successRate,
 
       monthlyStats: monthlyStats.map((item) => ({
@@ -109,6 +140,7 @@ export const getDashboardStats = asyncHandler(async (req, res) => {
       })),
 
       recentApplications,
+      upcomingInterviews,
     },
   });
 });

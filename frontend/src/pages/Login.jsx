@@ -1,5 +1,4 @@
 
-
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -17,28 +16,41 @@ const Login = () => {
   const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
+    const { name, value } = e.target;
+
+    setFormData((previousData) => ({
+      ...previousData,
+      [name]: value,
+    }));
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
     setError('');
+
+    const email = formData.email.trim();
+
+    if (!email || !formData.password) {
+      setError('Please enter your email and password.');
+      return;
+    }
+
     setLoading(true);
 
     try {
       await login({
-        email: formData.email.trim(),
+        email,
         password: formData.password,
       });
 
       navigate('/applications', { replace: true });
     } catch (err) {
+      const responseError = err.response?.data?.error;
+
       const errorMessage =
-        err.response?.data?.error ||
+        (typeof responseError === 'string'
+          ? responseError
+          : responseError?.message) ||
         err.response?.data?.message ||
         err.message ||
         'Login failed. Please try again.';
@@ -63,7 +75,6 @@ const Login = () => {
         )}
 
         <label htmlFor="email">Email</label>
-
         <input
           id="email"
           type="email"
@@ -76,7 +87,6 @@ const Login = () => {
         />
 
         <label htmlFor="password">Password</label>
-
         <input
           id="password"
           type="password"

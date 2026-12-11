@@ -1,5 +1,4 @@
-
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import './Settings.css';
@@ -9,16 +8,11 @@ const Settings = () => {
   const navigate = useNavigate();
 
   const [isEditing, setIsEditing] = useState(false);
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
+  const [name, setName] = useState(user?.name || '');
+  const [email, setEmail] = useState(user?.email || '');
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
-
-  useEffect(() => {
-    setName(user?.name || '');
-    setEmail(user?.email || '');
-  }, [user]);
 
   const handleUpdateProfile = async (e) => {
     e.preventDefault();
@@ -53,9 +47,24 @@ const Settings = () => {
     try {
       await logout();
       navigate('/login');
-    } catch (err) {
+    } catch {
       setError('Logout failed. Please try again.');
     }
+  };
+
+  const handleEditProfile = () => {
+    setName(user?.name || '');
+    setEmail(user?.email || '');
+    setMessage('');
+    setError('');
+    setIsEditing(true);
+  };
+
+  const handleCancelEdit = () => {
+    setIsEditing(false);
+    setName(user?.name || '');
+    setEmail(user?.email || '');
+    setError('');
   };
 
   return (
@@ -83,13 +92,7 @@ const Settings = () => {
           {!isEditing && (
             <button
               className="settings-edit-btn"
-              onClick={() => {
-                setName(user?.name || '');
-                setEmail(user?.email || '');
-                setMessage('');
-                setError('');
-                setIsEditing(true);
-              }}
+              onClick={handleEditProfile}
             >
               Edit Profile
             </button>
@@ -148,12 +151,7 @@ const Settings = () => {
               <button
                 type="button"
                 className="settings-cancel-btn"
-                onClick={() => {
-                  setIsEditing(false);
-                  setName(user?.name || '');
-                  setEmail(user?.email || '');
-                  setError('');
-                }}
+                onClick={handleCancelEdit}
                 disabled={saving}
               >
                 Cancel

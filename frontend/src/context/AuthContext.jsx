@@ -1,5 +1,4 @@
 
-
 import {
   createContext,
   useContext,
@@ -17,18 +16,42 @@ export const AuthProvider = ({ children }) => {
 
   // Check logged-in user
   useEffect(() => {
+    let isMounted = true;
+
     const checkAuth = async () => {
       try {
         const response = await api.get('/auth/me');
-        setUser(response.data.data);
-      } catch (error) {
-        setUser(null);
+
+        if (isMounted) {
+          setUser(response.data.data);
+        }
+      } catch {
+        if (isMounted) {
+          setUser(null);
+        }
       } finally {
-        setLoading(false);
+        if (isMounted) {
+          setLoading(false);
+        }
       }
     };
 
     checkAuth();
+
+    // Handle unauthorized responses
+    const handleUnauthorized = () => {
+      setUser(null);
+    };
+
+    window.addEventListener('auth:unauthorized', handleUnauthorized);
+
+    return () => {
+      isMounted = false;
+      window.removeEventListener(
+        'auth:unauthorized',
+        handleUnauthorized
+      );
+    };
   }, []);
 
   // Register
@@ -76,5 +99,5 @@ export const AuthProvider = ({ children }) => {
     </AuthContext.Provider>
   );
 };
-
+// eslint-disable-next-line react-refresh/only-export-components
 export const useAuth = () => useContext(AuthContext);

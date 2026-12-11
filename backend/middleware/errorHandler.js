@@ -1,28 +1,51 @@
+
 import AppError from '../utils/AppError.js';
 
 const errorHandler = (err, req, res, next) => {
-  let error = { ...err };
-  error.message = err.message;
+  let error = err;
 
-  // Mongoose bad ObjectId
+  // Mongoose invalid ObjectId
   if (err.name === 'CastError') {
-	error = new AppError(`Resource not found with id of ${err.value}`, 404);
+    error = new AppError(
+      `Resource not found with id of ${err.value}`,
+      404
+    );
   }
 
-  // Mongoose duplicate key
+  // Mongoose duplicate key error
   if (err.code === 11000) {
-	error = new AppError('Duplicate field value entered', 400);
+    const field = Object.keys(err.keyValue || {})[0];
+
+    error = new AppError(
+      field
+        ? `Duplicate value entered for ${field}`
+        : 'Duplicate field value entered',
+      400
+    );
   }
 
   // Mongoose validation error
   if (err.name === 'ValidationError') {
-	const messages = Object.values(err.errors).map(e => e.message);
-	error = new AppError(messages.join(', '), 400);
+    const messages = Object.values(err.errors).map(
+      (item) => item.message
+    );
+
+    error = new AppError(messages.join(', '), 400);
   }
 
-  res.status(error.statusCode || 500).json({
-	success: false,
-	error: error.message || 'Server Error',
+  const statusCode = error.statusCode || 500;
+
+  const message =
+    statusCode >= 500
+      ? 'Internal Server Error'
+      : error.message || 'Something went wrong';
+
+  res.status(statusCode).json({
+    success: false,
+    error: {
+      message,
+      statusCode,
+    },
   });
 };
 

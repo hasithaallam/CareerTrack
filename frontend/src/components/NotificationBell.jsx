@@ -1,5 +1,4 @@
-
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import notificationService from '../services/notificationService';
 import './NotificationBell.css';
 
@@ -10,28 +9,52 @@ function NotificationBell() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const fetchNotifications = async () => {
+  const updateNotifications = (data) => {
+    setNotifications(data.notifications || []);
+    setUnreadCount(data.unreadCount || 0);
+    setError('');
+  };
+
+  const fetchNotifications = useCallback(async () => {
     try {
       setLoading(true);
       const data = await notificationService.getAll();
-
-      setNotifications(data.notifications || []);
-      setUnreadCount(data.unreadCount || 0);
-      setError('');
-    } catch (err) {
+      updateNotifications(data);
+    } catch {
       setError('Unable to load notifications.');
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    fetchNotifications();
+    let isActive = true;
 
-    const interval = setInterval(fetchNotifications, 60000);
+    const loadInitialNotifications = async () => {
+      try {
+        const data = await notificationService.getAll();
 
-    return () => clearInterval(interval);
-  }, []);
+        if (isActive) {
+          updateNotifications(data);
+        }
+      } catch {
+        if (isActive) {
+          setError('Unable to load notifications.');
+        }
+      }
+    };
+
+    loadInitialNotifications();
+
+    const interval = setInterval(() => {
+      fetchNotifications();
+    }, 60000);
+
+    return () => {
+      isActive = false;
+      clearInterval(interval);
+    };
+  }, [fetchNotifications]);
 
   const handleMarkAsRead = async (id) => {
     try {

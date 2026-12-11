@@ -1,4 +1,3 @@
-
 import { useEffect, useMemo, useState } from 'react';
 import api from '../services/api';
 
@@ -79,7 +78,37 @@ const Applications = () => {
   };
 
   useEffect(() => {
-    fetchApplications();
+    let ignore = false;
+
+    const loadApplications = async () => {
+      try {
+        const response = await api.get('/applications');
+
+        if (ignore) return;
+
+        const data = response.data.data;
+        setApplications(Array.isArray(data) ? data : []);
+        setError('');
+      } catch (err) {
+        if (!ignore) {
+          setError(
+            err.response?.data?.message ||
+            err.response?.data?.error ||
+            'Failed to load applications.'
+          );
+        }
+      } finally {
+        if (!ignore) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadApplications();
+
+    return () => {
+      ignore = true;
+    };
   }, []);
 
   const handleChange = (e) => {

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import interviewService from '../services/interviewService';
 import api from '../services/api';
 import notificationService from '../services/notificationService';
@@ -77,11 +77,9 @@ function InterviewCalendar() {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
-  const fetchInterviews = async () => {
+  const fetchInterviews = useCallback(async () => {
     try {
-      setLoading(true);
       const response = await interviewService.getAll();
-
       setInterviews(response.interviews || []);
       setError('');
     } catch (err) {
@@ -91,22 +89,52 @@ function InterviewCalendar() {
     } finally {
       setLoading(false);
     }
-  };
-
-  const fetchApplications = async () => {
-    try {
-      const response = await api.get('/applications');
-      setApplications(response.data.data || []);
-    } catch (err) {
-      // Keep the calendar usable even if the application list cannot load.
-      setApplications([]);
-      console.error('Unable to load applications:', err);
-    }
-  };
+  }, []);
 
   useEffect(() => {
-    fetchInterviews();
-    fetchApplications();
+    let isActive = true;
+
+    const loadInitialData = async () => {
+      try {
+        const [interviewResult, applicationResult] =
+          await Promise.allSettled([
+            interviewService.getAll(),
+            api.get('/applications'),
+          ]);
+
+        if (!isActive) return;
+
+        if (interviewResult.status === 'fulfilled') {
+          setInterviews(interviewResult.value.interviews || []);
+          setError('');
+        } else {
+          setError(
+            interviewResult.reason?.response?.data?.message ||
+              'Unable to load interviews.'
+          );
+        }
+
+        if (applicationResult.status === 'fulfilled') {
+          setApplications(applicationResult.value.data.data || []);
+        } else {
+          setApplications([]);
+          console.error(
+            'Unable to load applications:',
+            applicationResult.reason
+          );
+        }
+      } finally {
+        if (isActive) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadInitialData();
+
+    return () => {
+      isActive = false;
+    };
   }, []);
 
   const weekDays = useMemo(() => {
