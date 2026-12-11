@@ -1,12 +1,16 @@
 
+import mongoose from 'mongoose';
 import Interview from '../models/Interview.js';
+import Application from '../models/Application.js';
 import Notification from '../models/Notification.js';
 import asyncHandler from '../utils/asyncHandler.js';
+import AppError from '../utils/AppError.js';
 import { createInterviewReminders } from '../services/reminderService.js';
 
 // Create Interview
 export const createInterview = asyncHandler(async (req, res) => {
   const {
+    application,
     company,
     role,
     interviewDate,
@@ -19,8 +23,28 @@ export const createInterview = asyncHandler(async (req, res) => {
     notes,
   } = req.body;
 
+  let applicationId = null;
+
+  if (application) {
+    if (!mongoose.isValidObjectId(application)) {
+      throw new AppError('Invalid application ID', 400);
+    }
+
+    const existingApplication = await Application.findOne({
+      _id: application,
+      user: req.user.userId,
+    });
+
+    if (!existingApplication) {
+      throw new AppError('Application not found', 404);
+    }
+
+    applicationId = existingApplication._id;
+  }
+
   const interview = await Interview.create({
     user: req.user.userId,
+    application: applicationId,
     company,
     role,
     interviewDate,
@@ -79,12 +103,31 @@ export const getInterviewById = asyncHandler(async (req, res) => {
 
 // Update Interview
 export const updateInterview = asyncHandler(async (req, res) => {
+  const updateData = { ...req.body };
+
+  if (updateData.application) {
+    if (!mongoose.isValidObjectId(updateData.application)) {
+      throw new AppError('Invalid application ID', 400);
+    }
+
+    const existingApplication = await Application.findOne({
+      _id: updateData.application,
+      user: req.user.userId,
+    });
+
+    if (!existingApplication) {
+      throw new AppError('Application not found', 404);
+    }
+
+    updateData.application = existingApplication._id;
+  }
+
   const interview = await Interview.findOneAndUpdate(
     {
       _id: req.params.id,
       user: req.user.userId,
     },
-    req.body,
+    updateData,
     {
       new: true,
       runValidators: true,

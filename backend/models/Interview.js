@@ -8,6 +8,11 @@ const interviewSchema = new mongoose.Schema(
       ref: 'User',
       required: true,
     },
+    application: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Application',
+      default: null,
+    },
     company: {
       type: String,
       required: [true, 'Company name is required'],

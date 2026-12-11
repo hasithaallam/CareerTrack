@@ -1,6 +1,6 @@
-
 import { useEffect, useMemo, useState } from 'react';
 import interviewService from '../services/interviewService';
+import api from '../services/api';
 import notificationService from '../services/notificationService';
 import './InterviewCalendar.css';
 
@@ -9,6 +9,7 @@ const today = new Date();
 const emptyForm = {
   company: '',
   role: '',
+  application: '',
   interviewDate: '',
   interviewTime: '10:00 AM',
   interviewType: 'Online',
@@ -62,6 +63,7 @@ const formatDate = (date, options) =>
 
 function InterviewCalendar() {
   const [interviews, setInterviews] = useState([]);
+  const [applications, setApplications] = useState([]);
   const [selectedDate, setSelectedDate] = useState(today);
   const [visibleDate, setVisibleDate] = useState(today);
   const [view, setView] = useState('Week');
@@ -91,8 +93,20 @@ function InterviewCalendar() {
     }
   };
 
+  const fetchApplications = async () => {
+    try {
+      const response = await api.get('/applications');
+      setApplications(response.data.data || []);
+    } catch (err) {
+      // Keep the calendar usable even if the application list cannot load.
+      setApplications([]);
+      console.error('Unable to load applications:', err);
+    }
+  };
+
   useEffect(() => {
     fetchInterviews();
+    fetchApplications();
   }, []);
 
   const weekDays = useMemo(() => {
@@ -199,6 +213,7 @@ function InterviewCalendar() {
     setForm({
       company: item.company || '',
       role: item.role || '',
+      application: item.application?._id || item.application || '',
       interviewDate: dateKey(new Date(item.interviewDate)),
       interviewTime: item.interviewTime || '10:00 AM',
       interviewType: item.interviewType || 'Online',
@@ -215,9 +230,29 @@ function InterviewCalendar() {
   };
 
   const handleChange = (event) => {
+    const { name, value } = event.target;
+
+    if (name === 'application') {
+      const selectedApplication = applications.find(
+        (application) => application._id === value
+      );
+
+      setForm((previous) => ({
+        ...previous,
+        application: value,
+        ...(selectedApplication
+          ? {
+              company: selectedApplication.company || '',
+              role: selectedApplication.role || '',
+            }
+          : {}),
+      }));
+      return;
+    }
+
     setForm((previous) => ({
       ...previous,
-      [event.target.name]: event.target.value,
+      [name]: value,
     }));
   };
 
@@ -230,6 +265,7 @@ function InterviewCalendar() {
 
       const payload = {
         ...form,
+        application: form.application || null,
         interviewDate: new Date(
           `${form.interviewDate}T00:00:00`
         ).toISOString(),
@@ -722,6 +758,22 @@ function InterviewCalendar() {
 
             <form onSubmit={handleSubmit}>
               <div className="ic-modal-grid">
+                <label className="ic-modal-full">
+                  Link Job Application (optional)
+                  <select
+                    name="application"
+                    value={form.application}
+                    onChange={handleChange}
+                  >
+                    <option value="">No linked application</option>
+                    {applications.map((application) => (
+                      <option key={application._id} value={application._id}>
+                        {application.company} — {application.role}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
                 <label>
                   Company Name *
                   <input
