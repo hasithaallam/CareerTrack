@@ -79,7 +79,7 @@ export const logout = asyncHandler(async (req, res) => {
 
 // GET LOGGED-IN USER
 export const getMe = asyncHandler(async (req, res) => {
-  const user = await User.findById(req.user.id);
+  const user = await User.findById(req.user.userId);
 
   if (!user) {
     throw new AppError('User not found', 404);
@@ -103,7 +103,7 @@ export const updateProfile = asyncHandler(async (req, res, next) => {
     return next(new AppError('Please provide name or email to update', 400));
   }
 
-  const user = await User.findById(req.user.id);
+  const user = await User.findById(req.user.userId);
 
   if (!user) {
     return next(new AppError('User not found', 404));
