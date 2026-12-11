@@ -18,6 +18,7 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import Applications from './pages/Applications';
 import Interviews from './pages/Interviews';
+import Settings from './pages/Settings';
 
 import api from './services/api';
 
@@ -60,7 +61,7 @@ const Dashboard = () => {
         console.error('Dashboard stats error:', err);
         setError(
           err.response?.data?.message ||
-          'Unable to load dashboard data. Please refresh the page.'
+            'Unable to load dashboard data. Please refresh the page.'
         );
       } finally {
         setLoading(false);
@@ -109,7 +110,6 @@ const Dashboard = () => {
 
   return (
     <div className="dashboard-overview">
-
       {/* Welcome Banner */}
       <section className="dashboard-welcome">
         <div>
@@ -145,9 +145,7 @@ const Dashboard = () => {
           Loading your dashboard...
         </div>
       ) : error ? (
-        <div className="dashboard-error">
-          {error}
-        </div>
+        <div className="dashboard-error">{error}</div>
       ) : (
         <>
           {/* Statistics Cards */}
@@ -157,10 +155,7 @@ const Dashboard = () => {
                 className={`stat-card ${card.className}`}
                 key={card.title}
               >
-                <div className="stat-card-icon">
-                  {card.icon}
-                </div>
-
+                <div className="stat-card-icon">{card.icon}</div>
                 <span>{card.title}</span>
                 <h2>{card.value}</h2>
               </article>
@@ -169,9 +164,7 @@ const Dashboard = () => {
 
           {/* Analytics Charts */}
           <section className="dashboard-analytics">
-            <ApplicationChart
-              statusCounts={statusCounts}
-            />
+            <ApplicationChart statusCounts={statusCounts} />
 
             <MonthlyApplicationsChart
               monthlyStats={stats?.monthlyStats || []}
@@ -180,7 +173,6 @@ const Dashboard = () => {
 
           {/* Pipeline and Recent Applications */}
           <section className="dashboard-grid">
-
             {/* Application Pipeline */}
             <div className="dashboard-panel">
               <div className="dashboard-panel-header">
@@ -266,10 +258,7 @@ const Dashboard = () => {
                             <div className="recent-company">
                               {application.company}
                             </div>
-
-                            <div>
-                              {application.role}
-                            </div>
+                            <div>{application.role}</div>
                           </td>
 
                           <td>
@@ -340,6 +329,11 @@ function App() {
                 path="/interviews"
                 element={<Interviews />}
               />
+
+              <Route
+                path="/settings"
+                element={<Settings />}
+              />
             </Route>
           </Route>
         </Routes>
@@ -349,3 +343,4 @@ function App() {
 }
 
 export default App;
+

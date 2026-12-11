@@ -48,6 +48,12 @@ CareerTrack is a full-stack web application designed to help job seekers organiz
 - Mark all notifications as read
 - Delete notifications
 
+### 6. Settings
+- View profile information
+- Edit profile interface
+- Account management
+- Logout functionality
+
 ---
 
 ## Technology Stack
@@ -91,6 +97,9 @@ CareerTrack/
 │   │   └── main.jsx
 │   ├── index.html
 │   └── package.json
+│
+├── docs/
+│   └── screenshots/
 │
 ├── .gitignore
 └── README.md
@@ -196,16 +205,77 @@ The following workflows were manually tested during development.
 
 ## Screenshots
 
-Application screenshots will be added here.
+### 1. User Authentication
 
-Suggested screenshots:
+**Login Page**
 
-1. Login and Registration
-2. Dashboard
-3. Applications List
-4. Interview Calendar
-5. Notification Bell
-6. MongoDB Reminder Records
+![Login Page](docs/screenshots/Login.png)
+
+**Registration Page**
+
+![Registration Page](docs/screenshots/register.png)
+
+### 2. Dashboard
+
+**Dashboard Overview**
+
+![Dashboard Overview](docs/screenshots/dashboard-overview.png)
+
+**Dashboard Charts**
+
+![Dashboard Charts](docs/screenshots/dashboard-charts.png)
+
+**Application Pipeline**
+
+![Dashboard Pipeline](docs/screenshots/dashboard-pipeline.png)
+
+### 3. Job Application Management
+
+**Applications List**
+
+![Applications List](docs/screenshots/Applications%20List.png)
+
+**Add Application**
+
+![Add Application](docs/screenshots/Add-application-list.png)
+
+**Edit Application**
+
+![Edit Application](docs/screenshots/Edit-Application-List.png)
+
+### 4. Interview Management
+
+**Interview Calendar**
+
+![Interview Calendar](docs/screenshots/Interview-Calendar.png)
+
+**Interview Details**
+
+![Interview Details](docs/screenshots/Interview-Details.png)
+
+**Add Interview**
+
+![Add Interview](docs/screenshots/Add-Details-Interview-.png)
+
+**Edit Interview**
+
+![Edit Interview](docs/screenshots/Edit-Interview-Details.png)
+
+### 5. Notifications and Reminders
+
+**Test Interview Reminder**
+
+![Test Interview Reminder](docs/screenshots/notifications.png)
+
+**Reminder Scheduling**
+
+![Reminder Scheduling](docs/screenshots/set-Timer.png)
+
+### 6. Account Settings
+
+**Settings Page**
+
+![Settings Page](docs/screenshots/Settings.png)
 
 ---
 
@@ -254,6 +324,7 @@ Additional activities can be documented if genuinely performed, up to five activ
 - Notifications are delivered through the in-app notification system.
 - Actual browser push notifications and email notifications are not implemented.
 - The reminder scheduler checks for due notifications periodically.
+- Profile update functionality is pending verification.
 - The application requires a running backend and MongoDB connection.
 
 ---
@@ -264,6 +335,7 @@ Additional activities can be documented if genuinely performed, up to five activ
 - Email interview reminders
 - Job application analytics improvements
 - Additional dashboard visualizations
+- Complete profile management functionality
 
 ---
 

@@ -6,6 +6,7 @@ import {
   login,
   logout,
   getMe,
+  updateProfile,
 } from '../controllers/authController.js';
 
 import {
@@ -18,12 +19,19 @@ import { protect } from '../middleware/auth.js';
 
 const router = express.Router();
 
+// Registration
 router.post('/register', registerValidator, validate, register);
+
+// Login
 router.post('/login', loginValidator, validate, login);
+
+// Logout
 router.post('/logout', logout);
 
-// Protected route
+// Protected routes
 router.get('/me', protect, getMe);
 
-export default router;
+// Update logged-in user's profile
+router.put('/me', protect, updateProfile);
 
+export default router;

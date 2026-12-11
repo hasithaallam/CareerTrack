@@ -1,4 +1,5 @@
 
+
 import {
   createContext,
   useContext,
@@ -44,6 +45,13 @@ export const AuthProvider = ({ children }) => {
     return response.data;
   };
 
+  // Update Profile
+  const updateProfile = async (profileData) => {
+    const response = await api.put('/auth/me', profileData);
+    setUser(response.data.data);
+    return response.data;
+  };
+
   // Logout
   const logout = async () => {
     try {
@@ -61,6 +69,7 @@ export const AuthProvider = ({ children }) => {
         register,
         login,
         logout,
+        updateProfile,
       }}
     >
       {children}
